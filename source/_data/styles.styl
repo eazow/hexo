@@ -997,3 +997,19 @@ figure.highlight
   h5, h6
     color: $grey-dark
     font-size: 1em
+
+// Home banner: taller layers leave room for the scroll parallax,
+// and each image slowly zooms in while it is shown
+.banner-layer
+  top: -25%
+  height: 125%
+  translate: 0 var(--banner-y, 0)
+
+@media (prefers-reduced-motion: no-preference)
+  .banner-layer
+    // reset the zoom only after the 1.5s fade-out has finished
+    transition: opacity 1.5s ease-in-out, scale 0s 1.5s
+
+    &.is-active
+      scale: 1.1
+      transition: opacity 1.5s ease-in-out, scale 7s linear
