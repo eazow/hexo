@@ -182,5 +182,15 @@ toc:
       .from(bar, { width: 0, duration: 1.4, ease: 'power3.out' }, 0)
       .to(counter, { v: target, duration: 1.4, ease: 'power3.out', onUpdate: function () { num.textContent = Math.round(counter.v) + '%'; } }, 0);
   });
+  // Hero: drift up and fade out as the page scrolls, reversed on scroll back
+  gsap.timeline({ scrollTrigger: { trigger: '.about-hero', start: 0, end: 'bottom top', scrub: 0.5 } })
+    .to('.about-avatar', { y: -80, scale: 0.7, opacity: 0, ease: 'none' }, 0)
+    .to('.about-name', { y: -50, opacity: 0, ease: 'none' }, 0)
+    .to('.about-tagline, .about-intro, .about-links', { y: -25, opacity: 0, ease: 'none' }, 0);
+  // Sections: titles and items fade up one by one when scrolled into view
+  document.querySelectorAll('.about-section').forEach(function (section) {
+    var items = section.querySelectorAll('.about-title, .about-subtitle, .about-card, .about-quote p, .about-skill, .about-icons, .about-badges img, .about-fortune, .about-contrib, .about-stats img, .about-visitor');
+    gsap.from(items, { y: 40, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: section, start: 'top 85%' } });
+  });
 })();
 </script>
