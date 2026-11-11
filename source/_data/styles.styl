@@ -591,25 +591,51 @@ figure.highlight
     border-radius: 999px
     background: linear-gradient(90deg, $p-main, $p-mid, $p-accent)
 
-.post-body a.about-icons
-  display: block
-  border: 0
-  text-align: center
+.about-tools
+  display: grid
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr))
+  gap: 10px
 
-  img
-    display: inline-block
-    max-width: 100%
+  +mobile()
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr))
 
-.about-badges
+// keep a short group on a single row on wider screens
+.about-tools-row
+  +tablet-desktop()
+    grid-template-columns: none
+    grid-auto-flow: column
+    grid-auto-columns: minmax(0, 1fr)
+
+.about-tool
   display: flex
-  flex-wrap: wrap
-  justify-content: center
+  flex-direction: column
+  align-items: center
   gap: 8px
+  padding: 14px 4px 10px
+  border: 1px solid #EEF0F4
+  border-radius: 12px
+  background: #fff
+  transition: transform .2s, box-shadow .2s, border-color .2s
 
-  img
-    height: 28px
+  .post-body & img
+    width: 36px
+    height: 36px
     margin: 0
-    border-radius: 4px
+    transition: transform .2s
+
+  em
+    color: $grey-dark
+    font-size: .75em
+    font-style: normal
+    white-space: nowrap
+
+  &:hover
+    transform: translateY(-3px)
+    border-color: rgba($p-main, .35)
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .08)
+
+    img
+      transform: scale(1.12)
 
 .about-fortune
   padding: 20px 24px
