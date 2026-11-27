@@ -11,6 +11,11 @@ if $palette == 'purple'
   $p-mid-bg = #EAF3FF
   $p-accent = #F472B6
   $p-accent-bg = #FDEEF6
+  $p-nav-hover = rgba(124, 58, 237, .07)
+  $p-nav-active = $p-main-darker
+  $p-nav-line-start = $p-mid
+  $p-nav-line-mid = $p-main
+  $p-nav-line-end = $p-accent
 else
   $p-main = #60A5FA
   $p-main-bg = #EFF6FF
@@ -21,6 +26,11 @@ else
   $p-mid-bg = #E0F2FE
   $p-accent = #2563EB
   $p-accent-bg = #DBEAFE
+  $p-nav-hover = rgba(2, 132, 199, .08)
+  $p-nav-active = #0284C7
+  $p-nav-line-start = #38BDF8
+  $p-nav-line-mid = #0EA5E9
+  $p-nav-line-end = #0284C7
 
 .site-title
   background: linear-gradient(90deg, $p-main, $p-mid, $p-accent, $p-main)
@@ -696,52 +706,45 @@ figure.highlight
       width: 100%
       height: auto
 
-// Header menu: pill nav bar, gradient active item
-.site-nav .menu
-  .menu-item
-    a
-      border-radius: 999px
-      transition: background .2s, color .2s, box-shadow .2s
+// Sticky frosted-glass header (glass layer on ::before so position: fixed
+// sidebar descendants inside <header> stay anchored to the viewport)
+header.header
+  background: transparent
+  z-index: 8
 
-      i
-        color: $p-main
-        transition: color .2s
+  &::before
+    content: ''
+    position: absolute
+    inset: 0
+    z-index: 0
+    pointer-events: none
+    background: rgba(255, 255, 255, .84)
+    -webkit-backdrop-filter: saturate(180%) blur(16px)
+    backdrop-filter: saturate(180%) blur(16px)
+    border-bottom: 1px solid rgba(45, 42, 62, .07)
+    box-shadow: 0 1px 0 rgba(15, 23, 42, .02)
+    transition: background .25s ease, border-color .25s ease, box-shadow .25s ease
 
-      &:hover
-        background: $p-main-bg
-        color: $p-main-dark
+  &.is-scrolled::before
+    background: rgba(255, 255, 255, .94)
+    border-bottom-color: rgba($p-main, .18)
+    box-shadow: 0 8px 28px -8px rgba(15, 23, 42, .08), 0 1px 3px rgba(15, 23, 42, .04)
 
-      &.menu-item-active
-        background: linear-gradient(135deg, $p-main, $p-accent)
-        color: #fff
-        box-shadow: 0 4px 12px rgba($p-accent, .3)
+.header-inner
+  position: relative
+  z-index: 1
 
-        i
-          color: #fff
+.reading-progress-bar
+  height: 2.5px
+  background: linear-gradient(90deg, $p-main, $p-mid, $p-accent)
 
-  @media (min-width: 768px)
-    display: inline-flex
-    gap: 4px
-    padding: 5px
-    border: 1px solid #EEF0F4
-    border-radius: 999px
-    background: rgba(255, 255, 255, .75)
-    backdrop-filter: blur(8px)
-    box-shadow: 0 4px 16px rgba(0, 0, 0, .05)
-
-    .menu-item a
-      padding: 2px 14px
-
-  @media (max-width: 767px)
-    .menu-item a
-      padding: 6px 14px
-      border-radius: 10px
-
-// Logo: terminal-prompt mark with blinking cursor + gradient title
+// Logo: animated terminal-prompt SVG mark with 3D tilt, sheen & per-char wordmark
 .site-meta .brand
   display: inline-flex
   align-items: center
-  gap: 10px
+  gap: 12px
+  padding: 2px 0
+  border-radius: 10px
 
   &::before
     content: '>_'
@@ -749,24 +752,179 @@ figure.highlight
     align-items: center
     justify-content: center
     flex-shrink: 0
-    width: 36px
-    height: 36px
-    border-radius: 10px
+    width: 40px
+    height: 40px
+    border-radius: 11px
     background: linear-gradient(135deg, $p-main, $p-mid, $p-accent)
-    box-shadow: 0 4px 12px rgba($p-main, .35)
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 12px rgba($p-main, .28)
     color: #fff
     font-family: $code-font-family
-    font-size: 15px
+    font-size: 16px
     font-weight: 700
-    transition: transform .3s
+    letter-spacing: 1px
+    transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s ease
     animation: logo-cursor 1.2s steps(1) infinite
 
-  &:hover::before
-    transform: rotate(-8deg) scale(1.06)
+  &:not(.has-brand-mark):hover::before
+    transform: rotate(-6deg) scale(1.06)
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 6px 16px rgba($p-main, .36)
+
+  &.has-brand-mark::before
+    display: none
+
+  &:focus-visible
+    outline: 2px solid $p-main-dark
+    outline-offset: 4px
+
+  &:active .brand-mark-box
+    transform: scale(.93) !important
+    transition-duration: .1s
+
+  .brand-mark
+    position: relative
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    flex-shrink: 0
+    width: 40px
+    height: 40px
+    border-radius: 11px
+    perspective: 260px
+
+    &.is-pulsing .brand-mark-ring
+      animation: brand-ring-pulse .9s cubic-bezier(.16, 1, .3, 1) forwards
+
+  .brand-mark-ring
+    position: absolute
+    inset: 0
+    border-radius: inherit
+    border: 2px solid $p-main
+    opacity: 0
+    pointer-events: none
+
+  .brand-mark-box
+    position: relative
+    z-index: 1
+    display: flex
+    align-items: center
+    justify-content: center
+    width: 100%
+    height: 100%
+    border-radius: inherit
+    overflow: hidden
+    background: linear-gradient(135deg, $p-main, $p-mid, $p-accent, $p-main)
+    background-size: 220% 220%
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), 0 4px 14px rgba($p-main, .30)
+    color: #fff
+    transform-style: preserve-3d
+    transform: translate3d(var(--shift-x, 0px), var(--shift-y, 0px), 0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    transition: transform .55s cubic-bezier(.16, 1, .3, 1), box-shadow .38s ease
+    animation: brand-bg-shift 8s ease infinite
+
+    &::before
+      content: ''
+      position: absolute
+      inset: 0
+      border-radius: inherit
+      pointer-events: none
+      background: radial-gradient(circle at var(--glow-x, 50%) var(--glow-y, 50%), rgba(255, 255, 255, .38), transparent 62%)
+      opacity: 0
+      transition: opacity .25s ease
+
+  .brand-mark-sheen
+    position: absolute
+    top: -35%
+    left: -130%
+    width: 75%
+    height: 170%
+    pointer-events: none
+    background: linear-gradient(110deg, transparent 15%, rgba(255, 255, 255, .58) 50%, transparent 85%)
+    transform: skewX(-18deg)
+    animation: brand-sheen-idle 7.5s cubic-bezier(.16, 1, .3, 1) infinite
+
+  .brand-mark-svg
+    position: relative
+    z-index: 2
+    width: 22px
+    height: 22px
+    filter: drop-shadow(0 1px 2px rgba(15, 23, 42, .18))
+
+  .brand-chevron
+    stroke-dasharray: 24
+    stroke-dashoffset: 0
+    transition: transform .42s cubic-bezier(.16, 1, .3, 1)
+
+  .brand-cursor
+    animation: brand-cursor-pulse 1.25s ease-in-out infinite
+    transition: transform .42s cubic-bezier(.16, 1, .3, 1)
+
+  &:hover
+    .brand-mark-box
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .52), 0 10px 24px -4px rgba($p-main, .46), 0 0 0 1px rgba($p-main, .25)
+      transition: transform .22s cubic-bezier(.16, 1, .3, 1), box-shadow .38s ease
+
+      &::before
+        opacity: 1
+
+    .brand-mark-sheen
+      animation: brand-sheen-hover 1.05s cubic-bezier(.22, 1, .36, 1) forwards
+
+    .brand-chevron
+      transform: translateX(1.2px)
+
+    .brand-cursor
+      transform: translateX(1.4px)
+      animation-duration: .95s
+
+    .site-title.has-brand-chars
+      filter: drop-shadow(0 2px 10px rgba($p-main, .28))
 
   .site-title
+    font-size: 1.85rem
     font-weight: 800
-    letter-spacing: .02em
+    letter-spacing: -.015em
+    line-height: 1.15
+
+    &.has-brand-chars
+      display: inline-flex
+      align-items: baseline
+      background: none
+      -webkit-background-clip: border-box
+      background-clip: border-box
+      color: inherit
+      animation: none
+      transition: filter .28s ease
+
+  .brand-char
+    display: inline-block
+    text-align: center
+    background: linear-gradient(90deg, $p-main, $p-mid, $p-accent, $p-main)
+    background-size: 300% 100%
+    -webkit-background-clip: text
+    background-clip: text
+    color: transparent
+    animation: site-title-gradient 6s linear unquote('calc(var(--i) * -0.35s)') infinite
+    transition: transform .38s cubic-bezier(.16, 1, .3, 1), filter .32s ease
+
+    &.is-scrambling
+      transform: translateY(-1.5px) scale(1.04)
+      filter: drop-shadow(0 0 8px rgba($p-main, .45))
+
+    &.is-resolved
+      transform: translateY(-3px)
+
+  &.is-entering
+    .brand-mark-box
+      animation: brand-bg-shift 8s ease infinite, brand-badge-in .46s cubic-bezier(.16, 1, .3, 1) both
+
+    .brand-chevron
+      animation: brand-chevron-draw .44s cubic-bezier(.16, 1, .3, 1) .08s both
+
+    .brand-cursor
+      animation: brand-cursor-in .24s ease-out .34s both, brand-cursor-pulse 1.15s ease-in-out .6s infinite
+
+    .brand-char
+      animation: site-title-gradient 6s linear unquote('calc(var(--i) * -0.35s)') infinite, brand-char-in .46s cubic-bezier(.16, 1, .3, 1) unquote('calc(120ms + var(--i) * 45ms)') both
 
 @keyframes logo-cursor
   0%
@@ -774,17 +932,360 @@ figure.highlight
   50%
     content: '> '
 
-// Push the menu to the right edge of the content column
-@media (min-width: 768px)
-  .header-inner .site-nav
-    text-align: right
+@keyframes brand-bg-shift
+  0%, 100%
+    background-position: 0% 50%
+  50%
+    background-position: 100% 50%
 
-  // Align logo with the content column's left edge
-  .header-inner .site-brand-container
-    padding-left: 0
+@keyframes brand-sheen-idle
+  0%, 80%
+    left: -130%
+  96%, 100%
+    left: 160%
+
+@keyframes brand-sheen-hover
+  0%
+    left: -130%
+  100%
+    left: 160%
+
+@keyframes brand-ring-pulse
+  0%
+    transform: scale(1)
+    opacity: .65
+  100%
+    transform: scale(1.55)
+    opacity: 0
+
+@keyframes brand-cursor-pulse
+  0%, 100%
+    opacity: 1
+  50%
+    opacity: .2
+
+@keyframes brand-badge-in
+  0%
+    opacity: 0
+    transform: scale(.82) rotate(-8deg)
+  100%
+    opacity: 1
+    transform: scale(1) rotate(0deg)
+
+@keyframes brand-chevron-draw
+  0%
+    stroke-dashoffset: 24
+  100%
+    stroke-dashoffset: 0
+
+@keyframes brand-cursor-in
+  0%
+    opacity: 0
+    transform: scaleX(0)
+    transform-origin: left
+  100%
+    opacity: 1
+    transform: scaleX(1)
+
+@keyframes brand-char-in
+  0%
+    opacity: 0
+    transform: translateY(8px)
+    filter: blur(3px)
+  100%
+    opacity: 1
+    transform: translateY(0)
+    filter: blur(0)
+
+// Header menu: Editorial Underline (borderless typography + flush bottom accent rail)
+.site-nav .main-menu
+  .menu-item
+    margin: 0
+    line-height: 1
+
+    a
+      position: relative
+      z-index: 1
+      display: inline-flex
+      align-items: center
+      border-radius: 0
+      background: transparent
+      box-shadow: none
+      color: #475569
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif
+      font-size: 1.15rem
+      font-weight: 500
+      line-height: 1.2
+      letter-spacing: -.01em
+      white-space: nowrap
+      -webkit-font-smoothing: antialiased
+      -moz-osx-font-smoothing: grayscale
+      text-rendering: optimizeLegibility
+      transition: color .2s ease, background .2s ease
+
+      i, .fa, .fab, .far, .fas
+        display: none
+
+      &:hover
+        background: transparent
+        color: #0F172A
+
+      &:focus-visible
+        outline: 2px solid $p-main-dark
+        outline-offset: -4px
+        border-radius: 6px
+
+      &.menu-item-active, &.menu-item-active:hover
+        background: transparent
+        box-shadow: none
+        color: $p-nav-active
+        font-weight: 600
+
+        &::after
+          content: ''
+          position: absolute
+          left: 0
+          right: 0
+          bottom: 0
+          z-index: 2
+          height: 3.5px
+          border-radius: 4px 4px 0 0
+          background: linear-gradient(90deg, $p-nav-line-start, $p-nav-line-mid 48%, $p-nav-line-end)
+          box-shadow: 0 -2px 10px rgba($p-nav-line-end, .26)
+
+  &:not(.has-hover-rail) .menu-item a:not(.menu-item-active):hover::after
+    content: ''
+    position: absolute
+    left: 0
+    right: 0
+    bottom: 0
+    height: 3px
+    border-radius: 3px 3px 0 0
+    background: linear-gradient(90deg, rgba($p-nav-line-start, .45), rgba($p-nav-line-end, .45))
+
+  .menu-hover-rail
+    position: absolute
+    left: 0
+    bottom: 0
+    z-index: 1
+    height: 3px
+    margin: 0
+    padding: 0
+    list-style: none
+    pointer-events: none
+    border-radius: 3px 3px 0 0
+    background: linear-gradient(90deg, rgba($p-nav-line-start, .45), rgba($p-nav-line-end, .45))
+    opacity: 0
+    transition: transform .22s cubic-bezier(.22, 1, .36, 1), width .22s cubic-bezier(.22, 1, .36, 1), opacity .16s ease
+
+    &.is-visible
+      opacity: 1
+
+// Desktop header layout
+@media (min-width: 768px)
+  .header-inner
+    height: 82px
+    align-items: stretch
+    justify-content: space-between
+    gap: 24px
+    padding: 0
+
+    .site-brand-container
+      align-items: center
+      padding: 0 12px 0 0
+
+    .site-nav
+      display: flex
+      justify-content: flex-end
+      align-items: stretch
+      min-width: 0
+      text-align: right
 
   .site-meta .brand
     padding-left: 0
+
+  .site-nav .main-menu
+    position: relative
+    display: inline-flex
+    align-items: stretch
+    gap: 30px
+    margin: 0
+    padding: 0
+    border: 0
+    border-radius: 0
+    background: transparent
+    box-shadow: none
+
+    .menu-item
+      display: flex
+      align-items: stretch
+
+      a
+        padding: 0 4px
+
+@media (min-width: 1600px)
+  .site-nav .main-menu
+    gap: 34px
+
+@media (min-width: 768px) and (max-width: 1199px)
+  .header-inner
+    height: 76px
+
+  .site-meta .brand
+    &::before
+      width: 34px
+      height: 34px
+      font-size: 14px
+
+    .brand-mark
+      width: 34px
+      height: 34px
+
+      .brand-mark-svg
+        width: 19px
+        height: 19px
+
+    .site-title
+      font-size: 1.65rem
+
+  .site-nav .main-menu
+    gap: 20px
+
+    .menu-item a
+      padding: 0 3px
+      font-size: 1.0625rem
+
+// Mobile header and clean editorial 2-column drawer
+@media (max-width: 767px)
+  .header-inner
+    padding: 10px 0
+
+  .site-brand-container
+    align-items: center
+    padding: 0 16px
+
+  .site-meta .brand
+    &::before
+      width: 32px
+      height: 32px
+      border-radius: 9px
+      font-size: 13px
+
+    .brand-mark
+      width: 32px
+      height: 32px
+      border-radius: 9px
+
+      .brand-mark-svg
+        width: 18px
+        height: 18px
+
+    .site-title
+      font-size: 1.5rem
+
+  .site-nav-toggle .toggle
+    box-sizing: border-box
+    display: flex
+    flex-direction: column
+    justify-content: center
+    width: 38px
+    height: 38px
+    padding: 0 9px
+    border-radius: 10px
+    cursor: pointer
+    transition: background .2s ease
+
+    &:hover, &:active
+      background: $p-nav-hover
+
+    &:focus-visible
+      outline: 2px solid $p-main-dark
+      outline-offset: 2px
+
+    .toggle-line
+      border-radius: 2px
+      background: #2D2A3E
+
+    &.toggle-close
+      background: $p-nav-hover
+
+      .toggle-line
+        background: $p-main-dark
+
+  .site-nav-right .toggle
+    box-sizing: border-box
+    width: 38px
+    height: 38px
+    padding: 0
+
+  .site-nav
+    box-sizing: border-box
+    padding: 0 16px
+
+    &::before
+      content: ''
+      display: block
+      height: 6px
+
+    &::after
+      content: ''
+      display: block
+      height: 10px
+
+    .main-menu
+      display: grid
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+      gap: 2px 12px
+      margin: 0
+      padding: 10px 0 2px
+      border-top: 1px solid rgba(45, 42, 62, .07)
+
+      .menu-hover-rail
+        display: none
+
+      .menu-item
+        margin-top: 0
+
+        a
+          display: flex
+          align-items: center
+          padding: 13px 12px
+          border-radius: 6px
+          font-size: 1.125rem
+          text-align: left
+
+          &:hover
+            background: $p-nav-hover
+            color: #0F172A
+
+          &:focus-visible
+            outline-offset: 2px
+
+          &.menu-item-active, &.menu-item-active:hover
+            background: $p-nav-hover
+            color: $p-nav-active
+
+            &::after
+              left: 12px
+              right: auto
+              bottom: 6px
+              width: 26px
+              height: 3px
+              border-radius: 999px
+              box-shadow: 0 2px 6px rgba($p-nav-line-end, .28)
+
+@media (prefers-reduced-motion: reduce)
+  .site-title, .brand-char, .site-meta .brand::before, .brand-mark-box, .brand-mark-sheen, .brand-cursor, .brand-chevron, .brand-mark-ring
+    animation: none
+
+  .brand-mark-box
+    transform: none
+
+  .brand-mark-sheen
+    display: none
+
+  .site-nav .main-menu .menu-hover-rail
+    transition: opacity .1s ease
 
 // Read more button: lavender pill, gradient on hover
 .post-button a.btn
@@ -903,7 +1404,7 @@ figure.highlight
 
 // Sidebar TOC: float in the right gutter on wide screens, card overlay otherwise
 .sidebar
-  top: 90px
+  top: 96px
 
 @media (min-width: 1360px)
   .sidebar
@@ -1039,3 +1540,593 @@ figure.highlight
     &.is-active
       scale: 1.1
       transition: opacity 1.5s ease-in-out, scale 7s linear
+
+
+// Explore hub page: Labs + Series unified directory
+.post-block:has(.explore-page) > .post-header
+  display: none
+
+.explore-page
+  color: #1E293B
+
+  a
+    border-bottom: none
+    text-decoration: none
+
+  h2::after, h3::before
+    content: none
+
+.explore-hero
+  margin-bottom: 36px
+  padding: 6px 0 28px
+  border-bottom: 1px solid #EEF2F6
+
+.explore-heading
+  margin: 0
+  color: #0F172A
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif
+  font-size: 2.25rem
+  font-weight: 700
+  letter-spacing: -.03em
+  line-height: 1.15
+
+.explore-lead
+  max-width: 56ch
+  margin: 10px 0 0
+  color: #475569
+  font-size: 1.02rem
+  line-height: 1.65
+
+.explore-tabs
+  display: inline-flex
+  flex-wrap: wrap
+  gap: 6px
+  margin-top: 22px
+  padding: 4px
+  border: 1px solid #E2E8F0
+  border-radius: 12px
+  background: #F1F5F9
+
+.explore-tab
+  display: inline-flex
+  align-items: center
+  gap: 6px
+  padding: 7px 14px
+  border: 0
+  border-radius: 9px
+  background: transparent
+  color: #475569
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif
+  font-size: .92rem
+  font-weight: 500
+  line-height: 1.3
+  cursor: pointer
+  transition: color .2s ease, background .2s ease, box-shadow .2s ease
+
+  &:hover
+    color: #0F172A
+
+  &:focus-visible
+    outline: 2px solid $p-nav-active
+    outline-offset: 2px
+
+  &.is-active
+    background: #FFFFFF
+    color: $p-nav-active
+    font-weight: 600
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .08)
+
+    .explore-tab-count
+      background: $p-nav-hover
+      color: $p-nav-active
+
+.explore-tab-count
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  min-width: 20px
+  height: 20px
+  padding: 0 6px
+  border-radius: 999px
+  background: rgba(15, 23, 42, .06)
+  color: #64748B
+  font-family: $code-font-family
+  font-size: .75rem
+  font-weight: 600
+  font-variant-numeric: tabular-nums
+
+.explore-section
+  margin-bottom: 44px
+
+  &.is-hidden
+    display: none
+
+.explore-section-head
+  display: flex
+  flex-wrap: wrap
+  align-items: baseline
+  justify-content: space-between
+  gap: 8px 16px
+  margin: 0 0 18px
+
+  h2
+    margin: 0
+    color: #0F172A
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif
+    font-size: 1.35rem
+    font-weight: 700
+    letter-spacing: -.015em
+    line-height: 1.3
+
+  .explore-section-desc
+    color: #64748B
+    font-size: .9rem
+
+.explore-status
+  display: inline-flex
+  align-items: center
+  gap: 7px
+  padding: 4px 10px
+  border-radius: 999px
+  font-size: .78rem
+  font-weight: 600
+  line-height: 1.2
+
+  &.is-live
+    background: rgba(2, 132, 199, .10)
+    color: $p-nav-active
+
+  &.is-planned
+    border: 1px solid #E2E8F0
+    background: #FFFFFF
+    color: #64748B
+
+.explore-status-dot
+  position: relative
+  display: inline-block
+  width: 7px
+  height: 7px
+  border-radius: 50%
+  background: $p-nav-line-mid
+
+  &::after
+    content: ''
+    position: absolute
+    inset: -3px
+    border-radius: 50%
+    border: 1.5px solid $p-nav-line-start
+    opacity: 0
+    animation: explore-live-pulse 2.2s cubic-bezier(.16, 1, .3, 1) infinite
+
+.explore-feature-card
+  display: grid
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr)
+  gap: 28px
+  align-items: center
+  padding: 28px
+  border: 1px solid rgba($p-nav-active, .22)
+  border-radius: 18px
+  background: linear-gradient(135deg, #FFFFFF 0%, #F8FBFF 55%, #EFF6FF 100%)
+  box-shadow: 0 12px 32px -14px rgba(2, 132, 199, .16)
+  transition: transform .24s cubic-bezier(.16, 1, .3, 1), box-shadow .24s ease, border-color .24s ease
+
+  &:hover
+    border-color: rgba($p-nav-active, .38)
+    box-shadow: 0 16px 38px -14px rgba(2, 132, 199, .22)
+
+.explore-feature-body
+  h3
+    margin: 12px 0 8px
+    color: #0F172A
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif
+    font-size: 1.45rem
+    font-weight: 700
+    letter-spacing: -.02em
+    line-height: 1.25
+
+.explore-feature-desc
+  margin: 0 0 16px
+  color: #475569
+  font-size: .95rem
+  line-height: 1.65
+
+.explore-chips
+  display: flex
+  flex-wrap: wrap
+  gap: 8px
+  margin-bottom: 20px
+
+  span
+    padding: 4px 10px
+    border: 1px solid #DBEAFE
+    border-radius: 8px
+    background: #FFFFFF
+    color: #334155
+    font-size: .8rem
+    font-weight: 500
+
+.explore-feature-actions
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: 12px 18px
+
+.explore-btn-primary
+  display: inline-flex
+  align-items: center
+  gap: 8px
+  padding: 9px 18px
+  border-radius: 10px
+  background: linear-gradient(135deg, $p-nav-line-mid, $p-nav-line-end)
+  box-shadow: 0 6px 16px -4px rgba(2, 132, 199, .38)
+  color: #FFFFFF !important
+  font-size: .92rem
+  font-weight: 600
+  transition: transform .2s cubic-bezier(.16, 1, .3, 1), box-shadow .2s ease
+
+  svg
+    transition: transform .2s cubic-bezier(.16, 1, .3, 1)
+
+  &:hover
+    transform: translateY(-1px)
+    box-shadow: 0 10px 22px -4px rgba(2, 132, 199, .45)
+    color: #FFFFFF
+
+    svg
+      transform: translateX(3px)
+
+  &:focus-visible
+    outline: 2px solid $p-nav-active
+    outline-offset: 3px
+
+.explore-btn-ghost
+  color: #475569
+  font-size: .88rem
+  font-weight: 500
+  transition: color .2s ease
+
+  &:hover
+    color: $p-nav-active
+
+.explore-feature-visual
+  width: 100%
+  aspect-ratio: 320 / 184
+  border-radius: 14px
+  overflow: hidden
+  box-shadow: 0 8px 20px -10px rgba(15, 23, 42, .12)
+
+  svg
+    display: block
+
+.explore-packet-dot
+  animation: explore-packet-travel 3.6s cubic-bezier(.4, 0, .2, 1) infinite
+
+.explore-upcoming-grid
+  display: grid
+  grid-template-columns: repeat(2, minmax(0, 1fr))
+  gap: 16px
+  margin-top: 16px
+
+.explore-upcoming-card
+  display: flex
+  flex-direction: column
+  padding: 20px 22px
+  border: 1px dashed #CBD5E1
+  border-radius: 14px
+  background: #FAFBFD
+  transition: border-color .2s ease, background .2s ease, transform .2s cubic-bezier(.16, 1, .3, 1), box-shadow .2s ease
+
+  &:hover
+    transform: translateY(-2px)
+    border-style: solid
+    border-color: rgba($p-nav-active, .28)
+    background: #FFFFFF
+    box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .10)
+
+  h3
+    margin: 14px 0 6px
+    color: #0F172A
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif
+    font-size: 1.12rem
+    font-weight: 700
+    line-height: 1.3
+
+  p
+    flex: 1
+    margin: 0 0 14px
+    color: #475569
+    font-size: .9rem
+    line-height: 1.6
+
+.explore-upcoming-top
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 12px
+
+.explore-upcoming-icon, .explore-mini-icon
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  width: 36px
+  height: 36px
+  border-radius: 10px
+  background: $p-nav-hover
+  color: $p-nav-active
+
+.explore-inline-link
+  display: inline-flex
+  align-items: center
+  align-self: flex-start
+  color: $p-nav-active
+  font-size: .88rem
+  font-weight: 600
+  transition: opacity .2s ease, transform .2s ease
+
+  &:hover
+    opacity: .82
+    transform: translateX(2px)
+
+.explore-series-stack
+  display: grid
+  gap: 16px
+
+.explore-series-card
+  border: 1px solid #E8EDF4
+  border-radius: 16px
+  background: #FFFFFF
+  box-shadow: 0 4px 16px -8px rgba(15, 23, 42, .06)
+  overflow: hidden
+  transition: border-color .2s ease, box-shadow .2s ease
+
+  &:hover
+    border-color: #CBD5E1
+
+  &[open]
+    border-color: rgba($p-nav-active, .24)
+
+    .explore-chevron
+      transform: rotate(180deg)
+
+.explore-series-head
+  display: flex
+  align-items: flex-start
+  justify-content: space-between
+  gap: 16px
+  padding: 20px 22px
+  list-style: none
+  cursor: pointer
+  user-select: none
+
+  &::-webkit-details-marker
+    display: none
+
+  &:focus-visible
+    outline: 2px solid $p-nav-active
+    outline-offset: -2px
+
+.explore-series-title-group
+  min-width: 0
+
+  h3
+    margin: 0 0 4px
+    color: #0F172A
+    font-size: 1.15rem
+    font-weight: 700
+    line-height: 1.35
+
+  p
+    margin: 0
+    color: #475569
+    font-size: .92rem
+    line-height: 1.55
+
+.explore-series-meta
+  display: inline-flex
+  align-items: center
+  gap: 10px
+  flex-shrink: 0
+  margin-top: 2px
+
+.explore-count-pill
+  display: inline-flex
+  align-items: center
+  padding: 3px 10px
+  border-radius: 999px
+  background: $p-nav-hover
+  color: $p-nav-active
+  font-family: $code-font-family
+  font-size: .78rem
+  font-weight: 600
+  font-variant-numeric: tabular-nums
+  white-space: nowrap
+
+.explore-chevron
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  width: 28px
+  height: 28px
+  border-radius: 8px
+  background: #F8FAFC
+  color: #64748B
+  transition: transform .22s cubic-bezier(.16, 1, .3, 1), background .2s ease, color .2s ease
+
+.explore-series-head:hover .explore-chevron
+  background: $p-nav-hover
+  color: $p-nav-active
+
+.explore-series-body
+  padding: 0 22px 22px
+  border-top: 1px solid #F1F5F9
+
+.explore-series-bar
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  justify-content: space-between
+  gap: 10px
+  padding-top: 14px
+
+.explore-series-start
+  color: $p-nav-active
+  font-size: .9rem
+  font-weight: 600
+
+  &:hover
+    opacity: .82
+
+.explore-series-link-lab
+  padding: 4px 11px
+  border: 1px solid rgba($p-nav-active, .24)
+  border-radius: 999px
+  background: rgba(2, 132, 199, .05)
+  color: $p-nav-active
+  font-size: .82rem
+  font-weight: 600
+  transition: background .2s ease, border-color .2s ease
+
+  &:hover
+    background: rgba(2, 132, 199, .11)
+    border-color: rgba($p-nav-active, .42)
+
+.explore-chapter-list
+  display: grid
+  grid-template-columns: repeat(2, minmax(0, 1fr))
+  gap: 6px 14px
+  margin: 14px 0 0
+  padding: 0
+  list-style: none
+
+  li
+    margin: 0
+
+  a
+    display: flex
+    align-items: baseline
+    gap: 10px
+    padding: 8px 10px
+    border-radius: 9px
+    color: #334155
+    font-size: .9rem
+    line-height: 1.45
+    transition: background .18s ease, color .18s ease
+
+    &:hover
+      background: $p-nav-hover
+      color: $p-nav-active
+
+      .ch-num
+        background: $p-nav-active
+        color: #FFFFFF
+
+.ch-num
+  flex-shrink: 0
+  min-width: 28px
+  padding: 2px 6px
+  border-radius: 6px
+  background: #F1F5F9
+  color: #475569
+  font-family: $code-font-family
+  font-size: .75rem
+  font-weight: 600
+  font-variant-numeric: tabular-nums
+  text-align: center
+  transition: background .18s ease, color .18s ease
+
+.ch-title
+  min-width: 0
+
+.explore-mini-grid
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: 16px
+  margin-top: 20px
+
+.explore-mini-card
+  display: flex
+  flex-direction: column
+  padding: 20px
+  border: 1px solid #E8EDF4
+  border-radius: 14px
+  background: #FFFFFF
+  box-shadow: 0 4px 14px -8px rgba(15, 23, 42, .06)
+  transition: transform .2s cubic-bezier(.16, 1, .3, 1), border-color .2s ease, box-shadow .2s ease
+
+  &:hover
+    transform: translateY(-2px)
+    border-color: rgba($p-nav-active, .32)
+    box-shadow: 0 12px 26px -12px rgba(2, 132, 199, .18)
+
+    .explore-mini-cta
+      transform: translateX(2px)
+
+  h3
+    margin: 14px 0 6px
+    color: #0F172A
+    font-size: 1.08rem
+    font-weight: 700
+    line-height: 1.3
+
+  p
+    flex: 1
+    margin: 0 0 14px
+    color: #475569
+    font-size: .88rem
+    line-height: 1.6
+
+.explore-mini-top
+  display: flex
+  align-items: center
+  justify-content: space-between
+  gap: 10px
+
+.explore-mini-cta
+  color: $p-nav-active
+  font-size: .86rem
+  font-weight: 600
+  transition: transform .2s ease
+
+@keyframes explore-live-pulse
+  0%
+    transform: scale(.85)
+    opacity: .75
+  100%
+    transform: scale(1.9)
+    opacity: 0
+
+@keyframes explore-packet-travel
+  0%
+    transform: translateX(0px)
+    opacity: 0
+  12%
+    opacity: 1
+  88%
+    opacity: 1
+  100%
+    transform: translateX(208px)
+    opacity: 0
+
+@media (max-width: 991px)
+  .explore-mini-grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+
+@media (max-width: 767px)
+  .explore-heading
+    font-size: 1.85rem
+
+  .explore-feature-card
+    grid-template-columns: 1fr
+    gap: 20px
+    padding: 20px
+
+  .explore-upcoming-grid, .explore-chapter-list, .explore-mini-grid
+    grid-template-columns: 1fr
+
+  .explore-series-head, .explore-series-body
+    padding-left: 16px
+    padding-right: 16px
+
+@media (prefers-reduced-motion: reduce)
+  .explore-status.is-live .explore-status-dot::after, .explore-packet-dot
+    animation: none
