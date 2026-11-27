@@ -32,6 +32,9 @@ else
   $p-nav-line-mid = #0EA5E9
   $p-nav-line-end = #0284C7
 
+html
+  scrollbar-gutter: stable
+
 .site-title
   background: linear-gradient(90deg, $p-main, $p-mid, $p-accent, $p-main)
   background-size: 300% 100%
@@ -342,96 +345,193 @@ figure.highlight
       padding: 0 8px
       font-size: .9em
 
-// About page
-.about-hero
-  margin: 0 -20px 40px
-  padding: 40px 24px 32px
-  border-radius: 20px
-  background: linear-gradient(135deg, $p-main-bg, $p-mid-bg 50%, $p-accent-bg)
+// About page: Bento profile + terminal hero, sky-blue design language
+.post-block:has(.about-page) > .post-header
+  display: none
+
+.about-page
+  color: #1E293B
+
+  a
+    border-bottom: none
+    text-decoration: none
+
+  h2::after, h3::before
+    content: none
+
+.about-top-grid
+  display: grid
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr)
+  gap: 20px
+  align-items: stretch
+  margin: 4px 0 44px
+
+.about-profile
+  display: flex
+  flex-direction: column
+  align-items: center
+  justify-content: center
+  padding: 32px 28px
+  border: 1px solid rgba($p-nav-active, .18)
+  border-radius: 18px
+  background: linear-gradient(145deg, #FFFFFF 0%, #F8FBFF 60%, #EFF6FF 100%)
+  box-shadow: 0 12px 32px -14px rgba(2, 132, 199, .14)
   text-align: center
 
   .about-avatar
     display: flex
     align-items: center
     justify-content: center
-    width: 96px
-    height: 96px
+    width: 78px
+    height: 78px
     margin: 0 auto 16px
-    border: 4px solid #fff
+    padding: 0
+    border: 3px solid #FFFFFF
     border-radius: 50%
-    background: linear-gradient(135deg, $p-main, $p-mid, $p-accent)
-    box-shadow: 0 10px 28px rgba($p-main, .35)
-    font-size: 48px
+    background: linear-gradient(135deg, $p-nav-line-start, $p-nav-line-mid, $p-nav-line-end)
+    box-shadow: 0 10px 24px -6px rgba(2, 132, 199, .38)
+    cursor: pointer
+    transition: transform .24s cubic-bezier(.16, 1, .3, 1), box-shadow .24s ease
+
+    &:hover
+      transform: scale(1.06)
+      box-shadow: 0 14px 28px -6px rgba(2, 132, 199, .48)
+
+    &:active
+      transform: scale(.96)
+
+    &:focus-visible
+      outline: 2px solid $p-nav-active
+      outline-offset: 4px
 
   // Hacker Emblem: Game of Life glider on a 3x3 grid
   .about-glider
     display: grid
-    grid-template-columns: repeat(3, 14px)
-    grid-template-rows: repeat(3, 14px)
-    gap: 6px
+    grid-template-columns: repeat(3, 11px)
+    grid-template-rows: repeat(3, 11px)
+    gap: 5px
     place-content: center
 
     i
-      width: 14px
-      height: 14px
+      width: 11px
+      height: 11px
       border-radius: 50%
-      background: rgba(255, 255, 255, .25)
+      background: rgba(255, 255, 255, .28)
+      transition: background .2s ease, transform .2s ease, box-shadow .2s ease
 
       &.on
-        background: #fff
-        box-shadow: 0 0 6px rgba(255, 255, 255, .6)
+        background: #FFFFFF
+        box-shadow: 0 0 6px rgba(255, 255, 255, .65)
 
   h1.about-name
     margin: 0
     border: 0
-    color: #3B2A6B
-    font-size: 2em
+    color: #0F172A
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif
+    font-size: 1.9rem
+    font-weight: 700
+    letter-spacing: -.03em
+    line-height: 1.2
 
-  .about-tagline
-    display: block
-    max-width: 100%
-    margin: 8px auto 0
+  .about-tagline-live
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    min-height: 1.6em
+    margin: 10px 0 0
+    color: $p-nav-active
+    font-family: $code-font-family
+    font-size: .9rem
+    font-weight: 600
+    line-height: 1.5
+
+  .about-tagline-caret
+    display: inline-block
+    width: 2px
+    height: 1.05em
+    margin-left: 3px
+    border-radius: 1px
+    background: $p-nav-active
+    animation: about-cursor-blink 1s steps(1) infinite
 
   .about-intro
-    max-width: 520px
-    margin: 8px auto 20px
-    color: $grey-dark
+    max-width: 34ch
+    margin: 10px auto 22px
+    color: #475569
+    font-size: .95rem
+    line-height: 1.6
 
   .about-links
     display: flex
+    flex-wrap: wrap
     justify-content: center
-    gap: 12px
+    gap: 10px
 
     a
-      padding: 6px 18px
-      border: 1px solid rgba($p-main, .35)
+      display: inline-flex
+      align-items: center
+      gap: 6px
+      padding: 7px 16px
       border-radius: 999px
-      background: #fff
-      color: $p-main-darker
+      font-size: .88rem
       font-weight: 600
-      transition: transform .2s, box-shadow .2s
+      transition: transform .2s cubic-bezier(.16, 1, .3, 1), box-shadow .2s ease, background .2s ease, border-color .2s ease
 
       &:hover
         transform: translateY(-2px)
-        box-shadow: 0 6px 14px rgba($p-main, .25)
+
+      &:focus-visible
+        outline: 2px solid $p-nav-active
+        outline-offset: 2px
+
+    .about-link-primary
+      background: linear-gradient(135deg, $p-nav-line-mid, $p-nav-line-end)
+      box-shadow: 0 6px 14px -4px rgba(2, 132, 199, .38)
+      color: #FFFFFF
+
+      &:hover
+        box-shadow: 0 10px 20px -4px rgba(2, 132, 199, .46)
+        color: #FFFFFF
+
+    .about-link-secondary
+      border: 1px solid rgba($p-nav-active, .28)
+      background: #FFFFFF
+      color: $p-nav-active
+
+      &:hover
+        border-color: rgba($p-nav-active, .5)
+        box-shadow: 0 6px 14px -4px rgba(2, 132, 199, .22)
+
+    .about-link-ghost
+      border: 1px solid #E2E8F0
+      background: rgba(255, 255, 255, .75)
+      color: #334155
+
+      &:hover
+        border-color: rgba($p-nav-active, .32)
+        color: $p-nav-active
 
 .about-terminal
-  margin: 0 0 48px
-  border-radius: 12px
-  background: #1E1B2E
-  box-shadow: 0 12px 30px rgba(30, 27, 46, .25)
+  display: flex
+  flex-direction: column
+  margin: 0
+  border: 1px solid rgba(148, 163, 184, .18)
+  border-radius: 18px
+  background: #0F172A
+  box-shadow: 0 16px 36px -14px rgba(15, 23, 42, .35)
   overflow: hidden
 
   .about-terminal-bar
     display: flex
     align-items: center
     gap: 8px
-    padding: 10px 14px
-    background: #2A2640
+    padding: 11px 16px
+    border-bottom: 1px solid rgba(148, 163, 184, .10)
+    background: #1E293B
 
     span
-      width: 12px
-      height: 12px
+      width: 11px
+      height: 11px
       border-radius: 50%
       background: #FF5F57
 
@@ -443,36 +543,37 @@ figure.highlight
 
     em
       flex: 1
-      margin-right: 60px
-      color: #8B85A8
+      margin-right: 48px
+      color: #94A3B8
       font-family: $code-font-family
-      font-size: .8em
+      font-size: .78rem
       font-style: normal
       text-align: center
 
   pre
+    flex: 1
     margin: 0
     padding: 18px 22px
     overflow-x: auto
     background: transparent
-    color: #E5E7EB
-    font-size: .9em
-    line-height: 1.8
+    color: #E2E8F0
+    font-size: .88rem
+    line-height: 1.78
 
     b
-      color: $p-accent
+      color: $p-nav-line-start
 
     i
-      color: $p-main
+      color: #93C5FD
       font-style: normal
       font-weight: 700
 
     .t-cursor
       display: inline-block
-      width: .6em
-      height: 1.1em
+      width: .55em
+      height: 1.05em
       vertical-align: text-bottom
-      background: #E5E7EB
+      background: #E2E8F0
       animation: about-cursor-blink 1s steps(1) infinite
 
 @keyframes about-cursor-blink
@@ -480,126 +581,277 @@ figure.highlight
     opacity: 0
 
 .about-section
-  margin: 0 0 48px
+  margin: 0 0 44px
+
+  .about-section-head
+    margin: 0 0 18px
 
   h2.about-title
-    margin: 0 0 20px
+    margin: 0
     padding: 0
     border: 0
-    font-size: 1.4em
+    color: #0F172A
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif
+    font-size: 1.35rem
+    font-weight: 700
+    letter-spacing: -.015em
+    line-height: 1.3
 
     &::after
       content: ''
       display: block
-      width: 48px
+      width: 40px
       height: 3px
       margin-top: 8px
-      border-radius: 3px
-      background: linear-gradient(90deg, $p-main, $p-accent)
+      border-radius: 999px
+      background: linear-gradient(90deg, $p-nav-line-start, $p-nav-line-mid 48%, $p-nav-line-end)
 
   h3.about-subtitle
     margin: 24px 0 12px
-    color: $grey-dark
-    font-size: .8em
-    letter-spacing: .15em
+    color: #64748B
+    font-size: .78rem
+    font-weight: 600
+    letter-spacing: .12em
     text-transform: uppercase
 
-.about-cards
+.about-into-grid
   display: grid
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))
+  grid-template-columns: repeat(3, minmax(0, 1fr))
   gap: 16px
-  margin-bottom: 16px
 
 .about-card, .about-quote
   text-align: left
 
 .about-card
-  padding: 20px 22px
-  border: 1px solid #EEF0F4
-  border-radius: 14px
-  background: #fff
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .04)
-  transition: transform .2s, box-shadow .2s
+  display: flex
+  flex-direction: column
+  padding: 22px
+  border: 1px solid #E8EDF4
+  border-radius: 16px
+  background: #FFFFFF
+  box-shadow: 0 4px 16px -8px rgba(15, 23, 42, .06)
+  transition: transform .22s cubic-bezier(.16, 1, .3, 1), box-shadow .22s ease, border-color .22s ease
 
   &:hover
     transform: translateY(-3px)
-    box-shadow: 0 10px 24px rgba(0, 0, 0, .08)
+    border-color: rgba($p-nav-active, .28)
+    box-shadow: 0 12px 26px -12px rgba(2, 132, 199, .18)
+
+  .about-card-top
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 10px
+    margin-bottom: 14px
+
+  .about-card-icon
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 36px
+    height: 36px
+    border-radius: 10px
+    background: $p-nav-hover
+    color: $p-nav-active
+
+  .about-pill
+    padding: 3px 10px
+    border-radius: 999px
+    background: rgba(2, 132, 199, .10)
+    color: $p-nav-active
+    font-size: .75rem
+    font-weight: 600
 
   h3
     margin: 0 0 10px
-    font-size: 1.05em
+    color: #0F172A
+    font-size: 1.08rem
+    font-weight: 700
+    line-height: 1.3
 
   p
     margin: 0 0 10px
-    color: $grey-dark
+    color: #475569
+    font-size: .9rem
+    line-height: 1.6
 
   ul
     margin: 0
-    padding-left: 1.2em
+    padding-left: 1.15em
+    color: #334155
+    font-size: .92rem
 
   li
-    margin: 4px 0
+    margin: 5px 0
+
+    &::marker
+      color: $p-nav-line-mid
 
 .about-card-highlight
-  border-color: rgba($p-main, .35)
-  background: linear-gradient(135deg, $p-main-bg, $p-accent-bg)
-
-  ul
-    padding-left: 0
-    list-style: none
+  border-color: rgba($p-nav-active, .28)
+  background: linear-gradient(145deg, #FFFFFF 0%, #F0F9FF 100%)
 
 .about-quote
-  padding: 26px 30px
-  border-left: 4px solid $p-main
-  border-radius: 0 14px 14px 0
-  background: linear-gradient(90deg, $p-main-bg, rgba($p-main-bg, 0))
+  position: relative
+  padding: 26px 32px
+  border: 1px solid #E2E8F0
+  border-radius: 16px
+  background: linear-gradient(135deg, #F8FBFF 0%, #FFFFFF 70%)
+  box-shadow: 0 4px 16px -8px rgba(15, 23, 42, .05)
   font-family: Georgia, serif
-  font-size: 1.05em
+  font-size: 1.06rem
   font-style: italic
+  line-height: 1.85
+
+  &::before
+    content: '“'
+    position: absolute
+    top: 8px
+    right: 22px
+    color: rgba($p-nav-active, .14)
+    font-family: Georgia, serif
+    font-size: 4.5rem
+    font-style: normal
+    line-height: 1
+    pointer-events: none
 
   p
-    margin: 6px 0
+    margin: 4px 0
+    color: #334155
 
   b
-    color: $p-main-dark
+    color: $p-nav-active
+
+.about-mid-grid
+  display: grid
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr)
+  gap: 20px
+  align-items: stretch
+
+.about-skills-wrap, .about-fortune-wrap
+  display: flex
+  flex-direction: column
 
 .about-skills
+  flex: 1
   display: grid
   gap: 16px
+  padding: 22px 24px
+  border: 1px solid #E8EDF4
+  border-radius: 16px
+  background: #FFFFFF
+  box-shadow: 0 4px 16px -8px rgba(15, 23, 42, .06)
 
 .about-skill
   display: grid
   grid-template-columns: 1fr auto
-  row-gap: 6px
+  row-gap: 7px
 
   span
+    color: #0F172A
+    font-size: .95rem
     font-weight: 600
 
     small
       margin-left: 6px
-      padding: 1px 8px
+      padding: 2px 8px
       border-radius: 999px
-      background: $p-accent-bg
-      color: #DB2777
-      font-size: .75em
+      background: rgba(2, 132, 199, .10)
+      color: $p-nav-active
+      font-size: .75rem
+      font-weight: 600
 
   em
-    color: $grey-dark
+    color: #475569
     font-family: $code-font-family
+    font-size: .88rem
     font-style: normal
+    font-variant-numeric: tabular-nums
 
 .about-bar
   grid-column: 1 / -1
-  height: 10px
+  height: 8px
   border-radius: 999px
-  background: #F1F0F7
+  background: #EEF2F6
   overflow: hidden
 
   i
     display: block
     height: 100%
     border-radius: 999px
-    background: linear-gradient(90deg, $p-main, $p-mid, $p-accent)
+    background: linear-gradient(90deg, $p-nav-line-start, $p-nav-line-mid 50%, $p-nav-line-end)
+
+.about-fortune
+  flex: 1
+  display: flex
+  flex-direction: column
+  justify-content: space-between
+  gap: 16px
+  padding: 22px 24px
+  border: 1px dashed rgba($p-nav-active, .32)
+  border-radius: 16px
+  background: #FAFBFD
+  text-align: left
+
+  .about-fortune-head
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 10px
+
+  code
+    padding: 3px 9px
+    border-radius: 7px
+    background: $p-nav-hover
+    color: $p-nav-active
+    font-size: .84rem
+    font-weight: 600
+
+  .about-fortune-btn
+    display: inline-flex
+    align-items: center
+    gap: 6px
+    padding: 5px 11px
+    border: 1px solid #E2E8F0
+    border-radius: 999px
+    background: #FFFFFF
+    color: #475569
+    font-size: .8rem
+    font-weight: 600
+    cursor: pointer
+    transition: border-color .2s ease, color .2s ease, transform .2s ease
+
+    &:hover
+      border-color: rgba($p-nav-active, .4)
+      color: $p-nav-active
+
+    &:active
+      transform: scale(.96)
+
+    &:focus-visible
+      outline: 2px solid $p-nav-active
+      outline-offset: 2px
+
+  p
+    flex: 1
+    display: flex
+    align-items: center
+    margin: 0
+    color: #1E293B
+    font-family: Georgia, serif
+    font-size: 1.06rem
+    line-height: 1.7
+
+    &.is-rolling
+      animation: about-fortune-fade .32s ease-out
+
+@keyframes about-fortune-fade
+  0%
+    opacity: .35
+    transform: translateY(4px)
+  100%
+    opacity: 1
+    transform: translateY(0)
 
 .about-tools
   display: grid
@@ -622,89 +874,101 @@ figure.highlight
   align-items: center
   gap: 8px
   padding: 14px 4px 10px
-  border: 1px solid #EEF0F4
+  border: 1px solid #E8EDF4
   border-radius: 12px
-  background: #fff
-  transition: transform .2s, box-shadow .2s, border-color .2s
+  background: #FFFFFF
+  transition: transform .2s cubic-bezier(.16, 1, .3, 1), box-shadow .2s ease, border-color .2s ease
 
   .post-body & img
-    width: 36px
-    height: 36px
+    width: 34px
+    height: 34px
     margin: 0
-    transition: transform .2s
+    transition: transform .2s cubic-bezier(.16, 1, .3, 1)
 
   em
-    color: $grey-dark
-    font-size: .75em
+    color: #334155
+    font-size: .76rem
     font-style: normal
+    font-weight: 500
     white-space: nowrap
 
   &:hover
     transform: translateY(-3px)
-    border-color: rgba($p-main, .35)
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .08)
+    border-color: rgba($p-nav-active, .32)
+    box-shadow: 0 10px 22px -10px rgba(2, 132, 199, .22)
 
     img
       transform: scale(1.12)
 
-.about-fortune
-  padding: 20px 24px
-  border: 1px dashed $p-main-soft
-  border-radius: 14px
-  text-align: center
-
-  code
-    background: none
-    color: $p-main
-
-  p
-    margin: 8px 0 0
-    font-size: 1.1em
+.about-contrib-card
+  margin: 0 0 16px
+  padding: 16px 18px
+  border: 1px solid #E8EDF4
+  border-radius: 16px
+  background: #FFFFFF
+  box-shadow: 0 4px 16px -8px rgba(15, 23, 42, .06)
 
 .about-contrib
   display: block
+  width: 100%
   max-width: 100%
-  margin: 0 auto 20px
+  margin: 0 auto
 
 .about-stats
+  display: grid
+  grid-template-columns: repeat(3, minmax(0, 1fr))
+  gap: 14px
+
+.about-stat-card
   display: flex
-  justify-content: center
   align-items: center
-  gap: 8px
+  justify-content: center
+  padding: 8px
+  border: 1px solid rgba(148, 163, 184, .18)
+  border-radius: 14px
+  background: #1A1B27
+  box-shadow: 0 8px 22px -12px rgba(15, 23, 42, .25)
+  overflow: hidden
 
   img
-    flex: 1 1 auto
-    min-width: 0
-    height: 195px
+    display: block
+    width: 100%
+    height: 185px
     margin: 0
-    border-radius: 8px
     object-fit: contain
 
 .about-visitor
-  margin-top: 24px
+  margin-top: 20px
   text-align: center
 
   img
     display: inline-block
     margin: 0
 
+@media (max-width: 900px)
+  .about-top-grid, .about-into-grid, .about-mid-grid, .about-stats
+    grid-template-columns: 1fr
+
+  .about-stat-card img
+    height: auto
+
 @media (max-width: 767px)
-  .about-hero
-    margin: 0 0 32px
+  .about-profile
+    padding: 26px 18px
 
   .about-terminal pre
     padding: 14px 16px
-    font-size: .8em
+    font-size: .8rem
 
   .about-quote
     padding: 20px 18px
 
-  .about-stats
-    flex-direction: column
+  .about-skills, .about-fortune
+    padding: 18px
 
-    img
-      width: 100%
-      height: auto
+@media (prefers-reduced-motion: reduce)
+  .about-tagline-caret, .about-terminal pre .t-cursor
+    animation: none
 
 // Sticky frosted-glass header (glass layer on ::before so position: fixed
 // sidebar descendants inside <header> stay anchored to the viewport)

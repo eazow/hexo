@@ -215,13 +215,13 @@ toc:
     </div>
   </section>
 </div>
+
 <script>
 (function () {
   var root = document.querySelector('.explore-page');
   if (!root) return;
   var tabs = root.querySelectorAll('.explore-tab');
   var sections = root.querySelectorAll('.explore-section');
-
   var setFilter = function (filter) {
     tabs.forEach(function (tab) {
       var active = tab.getAttribute('data-filter') === filter;
@@ -233,13 +233,11 @@ toc:
       sec.classList.toggle('is-hidden', !match);
     });
   };
-
   tabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
       setFilter(tab.getAttribute('data-filter'));
     });
   });
-
   root.querySelectorAll('a[href^="#series-"]').forEach(function (link) {
     link.addEventListener('click', function () {
       setFilter('all');
